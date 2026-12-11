@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "camera-framing",
+  "name": "Camera Framing Guide",
+  "description": "Preview to-scale presenter framing from camera distance, focal length, sensor size and lens extender.",
+  "version": "1.1.0",
+  "minHostVersion": "1.0.1",
+  "runtimeAPI": 1,
+  "runtime": "node",
+  "entry": "server.cjs",
+  "accent": "#64e3dc",
+  "permissions": [],
+  "platforms": [
+    "universal"
+  ]
+}

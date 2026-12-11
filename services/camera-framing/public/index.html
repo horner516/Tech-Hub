@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camera Framing Guide</title>
+  <link rel="stylesheet" href="/tech-hub.css">
+  <link rel="stylesheet" href="/framing.css">
+  <script src="/app.mjs" type="module"></script>
+</head>
+<body>
+  <header class="fr-heading">
+    <div><p class="fr-eyebrow">IMAG / CAMERA PLANNING</p><h1>Camera Framing Guide</h1>
+    <p>See the shot before you pick the lens.</p></div>
+    <button id="reset" type="button">Reset to 108 ft XA20 preset</button>
+  </header>
+  <main class="fr-layout">
+    <section class="th-card fr-inputs" aria-labelledby="input-heading">
+      <h2 id="input-heading">Camera setup</h2>
+      <div class="fr-field"><label for="units">Distance units</label>
+        <select id="units"><option value="ft">Feet</option><option value="m">Meters</option></select></div>
+      <div class="fr-fields">
+        <div class="fr-field"><label for="distance">Lens to presenter <span id="distance-unit">(ft)</span></label>
+          <input id="distance" type="number" min="0.1" max="10000" step="any" value="108" inputmode="decimal" required></div>
+        <div class="fr-field"><label for="focal">Focal length (mm)</label>
+          <input id="focal" type="number" min="1" max="3000" step="any" value="170" inputmode="decimal" required></div>
+      </div>
+      <div class="fr-field"><label for="sensor">Active imaging format</label>
+        <select id="sensor">
+          <option value="xa20">UC4000 + XA20 · 2/3″ B4</option>
+          <option value="b4">B4 2/3″ · 9.6 × 5.4 mm</option>
+          <option value="s35">PL Super 35 · 24.9 × 14.0 mm</option>
+          <option value="custom">Custom sensor dimensions</option>
+        </select></div>
+      <div class="fr-fields" id="custom-size" hidden>
+        <div class="fr-field"><label for="width">Active width (mm)</label>
+          <input id="width" type="number" min="1" max="100" step="any" value="9.6" inputmode="decimal" required></div>
+        <div class="fr-field"><label for="height">Active height (mm)</label>
+          <input id="height" type="number" min="1" max="100" step="any" value="5.4" inputmode="decimal" required></div>
+      </div>
+      <p class="fr-imaging-area" id="imaging-area"></p>
+      <div class="fr-fields">
+        <div class="fr-field"><label for="aspect">Image aspect ratio</label>
+          <select id="aspect"><option value="16:9">16:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option></select></div>
+        <div class="fr-field"><label for="extender">Compare optical extender</label>
+          <select id="extender"><option value="1">Off</option><option value="1.4">1.4×</option><option value="2" selected>2×</option></select></div>
+      </div>
+      <details><summary>Presenter and headroom</summary>
+        <div class="fr-fields">
+          <div class="fr-field"><label for="person">Height <span id="person-unit">(ft)</span></label>
+            <input id="person" type="number" min="0.1" max="30" step="any" value="6" inputmode="decimal" required></div>
+          <div class="fr-field"><label for="room">Headroom (%)</label>
+            <input id="room" type="number" min="0" max="35" step="any" value="5" inputmode="decimal" required></div>
+        </div>
+      </details>
+      <p class="fr-help" id="format-note"></p>
+      <p class="fr-help">Measures at the speaker mark. Aspect ratio uses a centered crop of the selected image area. An extender only applies if the lens supports it.</p>
+      <p id="error" role="alert" hidden></p>
+    </section>
+    <section class="fr-preview" aria-labelledby="preview-heading">
+      <div class="fr-preview-heading"><h2 id="preview-heading">Wireframe preview</h2><span id="shot-summary"></span></div>
+      <div id="shots" class="fr-shots"></div>
+      <p class="fr-help">Planning estimate. Check exact framing, focus and exposure on camera before show.</p>
+    </section>
+  </main>
+</body>
+</html>

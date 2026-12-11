@@ -62,6 +62,8 @@ The SDK source now includes a [compact AI starting guide](sdk/AI-START.md) and a
 
 The SDK includes a [shared-runtime guide](sdk/SHARED-RUNTIME.md), a working starter module, manifest validator, package builder, visual conventions, and prompts/checklists for developers using AI tools. **Testing outside the catalog:** open **Module Library → Testing & evaluation**, choose a module ZIP, review its details, and confirm installation. Unofficial modules are clearly labeled and support manual updates, rollback, and uninstall with settings retained. Use a unique module ID; local packages cannot overwrite official modules. Reopen Tech Hub once to load a newly added module. Module submissions are reviewed before inclusion in the official catalog. Modules run as the signed-in user; permission declarations are not an OS sandbox.
 
+For a working example with no device or network permissions, see the [Camera Framing Guide](services/camera-framing/MODULE-BRIEF.md). It is currently a local-install test module, not part of the official catalog.
+
 ### R-Too — new module
 
 Read-only d&b amplifier monitoring based on [Devore’s D80-Panel](https://github.com/davidadevore/D80-Panel): fleet status, input/output meters, channel details, and fault acknowledgement.
