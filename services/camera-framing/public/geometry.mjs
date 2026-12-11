@@ -1,11 +1,24 @@
 const radians = degrees => degrees * Math.PI / 180;
 const degrees = radians => radians * 180 / Math.PI;
 export const METERS_PER_FOOT = 0.3048;
-export const XA20 = Object.freeze({
-  focal: 170,
-  // Equivalent active width from Fujinon's rounded 1.8° vertical FOV at 170 mm.
-  width: 2 * 170 * Math.tan(radians(1.8 / 2)) * (16 / 9),
+// Equivalent optical image area from Fujinon's rounded 1.8° vertical FOV at 170 mm.
+const xa20Height = 2 * 170 * Math.tan(radians(1.8 / 2));
+export const XA20 = Object.freeze({ focal: 170, width: xa20Height * (16 / 9), height: xa20Height });
+
+export const SENSOR_FORMATS = Object.freeze({
+  xa20: Object.freeze({ label: 'UC4000 + XA20', width: XA20.width, height: XA20.height }),
+  b4: Object.freeze({ label: 'B4 2/3″', width: 9.6, height: 5.4 }),
+  s35: Object.freeze({ label: 'PL Super 35', width: 24.9, height: 14.0 }),
 });
+
+export function activeArea(width, height, aspect) {
+  if ([width, height, aspect].some(value => !Number.isFinite(value) || value <= 0)) {
+    throw new RangeError('Enter positive image width, height, and aspect ratio.');
+  }
+  const activeWidth = Math.min(width, height * aspect);
+  const activeHeight = activeWidth / aspect;
+  return { width: activeWidth, height: activeHeight, diagonal: Math.hypot(activeWidth, activeHeight) };
+}
 
 export function convertLength(value, from, to) {
   if (from === to) return value;

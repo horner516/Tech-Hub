@@ -26,3 +26,5 @@ details{margin-top:16px}summary{cursor:pointer}
 .fr-exports{display:flex;gap:6px}
 @media(max-width:1020px){.fr-shots.fr-compare{grid-template-columns:1fr}}
 @media(max-width:700px){.fr-layout{grid-template-columns:1fr}.fr-heading{align-items:start}}
+
+.fr-imaging-area{color:var(--th-accent);font-size:.8rem;margin:8px 0 0}

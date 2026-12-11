@@ -26,10 +26,20 @@
           <input id="focal" type="number" min="1" max="3000" step="any" value="170" inputmode="decimal" required></div>
       </div>
       <div class="fr-field"><label for="sensor">Active imaging format</label>
-        <select id="sensor"><option value="xa20">UC4000 + XA20 · 2/3″ B4</option><option value="b4">Generic 2/3″ · 9.6 mm</option><option value="custom">Custom active width</option></select></div>
-      <div class="fr-fields">
-        <div class="fr-field" id="custom-width" hidden><label for="width">Active width (mm)</label>
+        <select id="sensor">
+          <option value="xa20">UC4000 + XA20 · 2/3″ B4</option>
+          <option value="b4">B4 2/3″ · 9.6 × 5.4 mm</option>
+          <option value="s35">PL Super 35 · 24.9 × 14.0 mm</option>
+          <option value="custom">Custom sensor dimensions</option>
+        </select></div>
+      <div class="fr-fields" id="custom-size" hidden>
+        <div class="fr-field"><label for="width">Active width (mm)</label>
           <input id="width" type="number" min="1" max="100" step="any" value="9.6" inputmode="decimal" required></div>
+        <div class="fr-field"><label for="height">Active height (mm)</label>
+          <input id="height" type="number" min="1" max="100" step="any" value="5.4" inputmode="decimal" required></div>
+      </div>
+      <p class="fr-imaging-area" id="imaging-area"></p>
+      <div class="fr-fields">
         <div class="fr-field"><label for="aspect">Image aspect ratio</label>
           <select id="aspect"><option value="16:9">16:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option></select></div>
         <div class="fr-field"><label for="extender">Compare optical extender</label>
@@ -44,7 +54,7 @@
         </div>
       </details>
       <p class="fr-help" id="format-note"></p>
-      <p class="fr-help">Measures the frame at the speaker mark, without digital crop. An extender only applies if the lens supports it.</p>
+      <p class="fr-help">Measures at the speaker mark. Aspect ratio uses a centered crop of the selected image area. An extender only applies if the lens supports it.</p>
       <p id="error" role="alert" hidden></p>
     </section>
     <section class="fr-preview" aria-labelledby="preview-heading">

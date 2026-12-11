@@ -1,9 +1,9 @@
 
-import { XA20, frame, convertLength, cropDescription } from '/geometry.mjs';
+import { SENSOR_FORMATS, activeArea, frame, convertLength, cropDescription } from '/geometry.mjs';
 
 const get = id => document.getElementById(id);
 const units = get('units');
-const fields = ['distance', 'focal', 'width', 'person', 'room'].map(get);
+const fields = ['distance', 'focal', 'width', 'height', 'person', 'room'].map(get);
 let lastUnit = units.value;
 const svgNS = 'http://www.w3.org/2000/svg';
 const personArt = [
@@ -25,7 +25,7 @@ const dimensions = (shot, unit) => `${fmt(shot.width)} ${unit} W × ${fmt(shot.h
 
 function makeGraphic(shot, settings, title, key, annotated = false) {
   const w = 960, h = w / settings.aspect;
-  const inset = annotated ? 70 : 0;
+  const inset = annotated ? 84 : 0;
   const sheet = svgElement('svg', { xmlns: svgNS, width: w, height: h + inset,
     viewBox: `0 0 ${w} ${h + inset}`, role: 'img', 'aria-label': title });
   svgElement('title', {}, sheet, title);
@@ -35,6 +35,8 @@ function makeGraphic(shot, settings, title, key, annotated = false) {
     svgElement('text', { ...info, y: 28, 'font-size': 21, 'font-weight': 700 }, sheet, title);
     svgElement('text', { ...info, y: 53, 'font-size': 16, fill: '#a9c6d4' }, sheet,
       `${dimensions(shot, settings.unit)}  •  ${tidy(settings.distance)} ${settings.unit} to presenter  •  ${tidy(shot.effectiveFocal)} mm effective`);
+    svgElement('text', { ...info, y: 74, 'font-size': 15, fill: '#a9c6d4' }, sheet,
+      `${settings.format}  •  ${settings.area.width.toFixed(1)} × ${settings.area.height.toFixed(1)} mm active image`);
   }
   const panel = svgElement('svg', { y: inset, width: w, height: h, viewBox: `0 0 ${w} ${h}`, overflow: 'hidden' }, sheet);
   svgElement('rect', { width: w, height: h, fill: '#102635' }, panel);
@@ -129,25 +131,37 @@ function showError(message) {
 
 function render() {
   const unit = units.value, camera = get('sensor').value;
-  get('custom-width').hidden = camera !== 'custom';
+  get('custom-size').hidden = camera !== 'custom';
   get('distance-unit').textContent = '(' + unit + ')';
   get('person-unit').textContent = '(' + unit + ')';
-  get('format-note').textContent = camera === 'xa20'
-    ? 'XA20 preset uses Fujinon’s published field of view as its starting point.'
-    : 'Use the sensor’s active image width for the crop mode you plan to shoot.';
+  get('format-note').textContent = {
+    xa20: 'XA20 preset is calibrated to Fujinon’s published field of view.',
+    b4: 'B4 preset uses a nominal 2/3-inch HD/UHD image area.',
+    s35: 'Super 35 varies by camera and recording mode. PL is the lens mount, not a sensor size.',
+    custom: 'Use the active width and height of your camera’s recording mode.',
+  }[camera];
   const container = get('shots');
-  const invalid = fields.find(input => !input.validity.valid && (input.id !== 'width' || camera === 'custom'));
+  const invalid = fields.find(input => !input.validity.valid &&
+    (camera === 'custom' || !['width', 'height'].includes(input.id)));
   if (invalid) {
     container.replaceChildren();
     get('shot-summary').textContent = '';
-    showError('Enter a valid ' + { distance: 'distance', focal: 'focal length', width: 'active width',
+    get('imaging-area').textContent = '';
+    showError('Enter a valid ' + { distance: 'distance', focal: 'focal length', width: 'active width', height: 'active height',
       person: 'presenter height', room: 'headroom percentage' }[invalid.id] + ' to preview.');
     return;
   }
-  const aspect = get('aspect').value.split(':').map(Number);
+  const [wide, high] = get('aspect').value.split(':').map(Number);
+  const aspect = wide / high;
+  const profile = camera === 'custom'
+    ? { label: 'Custom sensor', width: get('width').valueAsNumber, height: get('height').valueAsNumber }
+    : SENSOR_FORMATS[camera];
+  const area = activeArea(profile.width, profile.height, aspect);
+  get('imaging-area').textContent = 'Active image: ' + area.width.toFixed(1) + ' × ' + area.height.toFixed(1) +
+    ' mm · ' + area.diagonal.toFixed(1) + ' mm diagonal';
   const s = { unit, distance: get('distance').valueAsNumber, focal: get('focal').valueAsNumber,
-    sensorWidth: camera === 'xa20' ? XA20.width : camera === 'b4' ? 9.6 : get('width').valueAsNumber,
-    aspect: aspect[0] / aspect[1], person: get('person').valueAsNumber, headroom: get('room').valueAsNumber / 100 };
+    sensorWidth: area.width, aspect, area, format: profile.label,
+    person: get('person').valueAsNumber, headroom: get('room').valueAsNumber / 100 };
   const extender = Number(get('extender').value);
   const cards = [shotCard(frame(s), s, 1)];
   if (extender > 1) cards.push(shotCard(frame({ ...s, extender }), s, extender));
@@ -177,7 +191,7 @@ units.addEventListener('change', () => {
 for (const field of fields) field.addEventListener('input', render);
 for (const id of ['sensor', 'aspect', 'extender']) get(id).addEventListener('change', render);
 get('reset').addEventListener('click', () => {
-  const defaults = { units: 'ft', distance: 108, focal: 170, sensor: 'xa20', width: 9.6,
+  const defaults = { units: 'ft', distance: 108, focal: 170, sensor: 'xa20', width: 9.6, height: 5.4,
     aspect: '16:9', extender: 2, person: 6, room: 5 };
   for (const [id, value] of Object.entries(defaults)) get(id).value = value;
   lastUnit = units.value;
